@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated data and models
+# data/
+# models/
+# outputs/
+# *.keras
+# *.npy
+# # VS Code
+# .vscode/
+
+data/
+models/
+output/
+outputs/
+preprocessed_data/
+
+*.keras
+*.h5
+*.npy

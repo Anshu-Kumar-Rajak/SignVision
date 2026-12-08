@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Vision | Traffic Sign Recognition</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-icon">SV</span> Sign Vision</a>
+    <span class="top-tag">CNN · GTSRB</span>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> AI-POWERED TRAFFIC SIGN RECOGNITION</div>
+      <h1>Understand the road,<br><span>one sign at a time.</span></h1>
+      <p>Upload a traffic sign image and let your trained deep learning model identify it.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="panel upload-panel">
+        <div class="panel-heading">
+          <div><span class="step">01</span><h2>Upload an image</h2></div>
+          <span class="muted">JPG · PNG · WEBP</span>
+        </div>
+        <form method="POST" enctype="multipart/form-data" id="upload-form">
+          <label class="dropzone" for="image-input" id="dropzone">
+            <div class="upload-symbol">↑</div>
+            <strong>Choose a traffic sign image</strong>
+            <span>Click to browse your files</span>
+            <small>Maximum file size: 5 MB</small>
+            <img id="preview" alt="Selected image preview" hidden>
+          </label>
+          <input type="file" id="image-input" name="image" accept="image/png,image/jpeg,image/webp" required hidden>
+          <div class="file-row" id="file-row" hidden><span id="file-name"></span><button type="button" id="remove-file" aria-label="Remove image">×</button></div>
+          <button class="predict-button" type="submit"><span>Recognize sign</span><span>→</span></button>
+        </form>
+        <p class="hint">Your image is processed by the CNN model running locally on your computer.</p>
+      </div>
+
+      <div class="panel result-panel">
+        <div class="panel-heading">
+          <div><span class="step">02</span><h2>Prediction</h2></div>
+          <span class="status"><span></span> MODEL RESULT</span>
+        </div>
+        {% if error %}
+          <div class="message error"><strong>Couldn't predict this image</strong><p>{{ error }}</p></div>
+        {% elif result %}
+          <div class="result-content">
+            {% if image_url %}<img class="result-image" src="{{ image_url }}" alt="Uploaded traffic sign">{% endif %}
+            <div class="result-label">PREDICTED TRAFFIC SIGN</div>
+            <h3>{{ result.name }}</h3>
+            <div class="confidence-row"><span>Model confidence</span><strong>{{ "%.2f"|format(result.confidence) }}%</strong></div>
+            <div class="progress"><span style="width: {{ result.confidence }}%"></span></div>
+            <div class="top-results">
+              <div class="result-label">TOP 3 PREDICTIONS</div>
+              {% for item in result.top3 %}
+                <div class="top-result"><span>{{ item.name }}</span><strong>{{ "%.1f"|format(item.confidence) }}%</strong></div>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="sign-placeholder"><span>?</span></div>
+            <h3>Your result will appear here</h3>
+            <p>Upload a clear traffic sign image to see the predicted class and confidence score.</p>
+            <div class="mini-stats"><div><strong>43</strong><span>Sign classes</span></div><i></i><div><strong>CNN</strong><span>Deep learning</span></div></div>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+    <footer><span>Sign Vision</span><span>Traffic Sign Recognition · Academic Project</span></footer>
+  </main>
+  <script>
+    const input = document.getElementById('image-input');
+    const preview = document.getElementById('preview');
+    const fileRow = document.getElementById('file-row');
+    const fileName = document.getElementById('file-name');
+    const dropzone = document.getElementById('dropzone');
+    const removeButton = document.getElementById('remove-file');
+
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      if (!file) return;
+      fileName.textContent = file.name;
+      fileRow.hidden = false;
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+      dropzone.classList.add('has-preview');
+    });
+
+    removeButton.addEventListener('click', () => {
+      input.value = '';
+      preview.removeAttribute('src');
+      preview.hidden = true;
+      fileRow.hidden = true;
+      dropzone.classList.remove('has-preview');
+    });
+
+    ['dragenter', 'dragover'].forEach(eventName => dropzone.addEventListener(eventName, event => {
+      event.preventDefault(); dropzone.classList.add('dragging');
+    }));
+    ['dragleave', 'drop'].forEach(eventName => dropzone.addEventListener(eventName, event => {
+      event.preventDefault(); dropzone.classList.remove('dragging');
+    }));
+    dropzone.addEventListener('drop', event => {
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      const transfer = new DataTransfer(); transfer.items.add(file); input.files = transfer.files;
+      input.dispatchEvent(new Event('change'));
+    });
+  </script>
+</body>
+</html>
